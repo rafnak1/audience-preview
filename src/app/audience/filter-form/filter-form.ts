@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, input, OnInit, output } from '@angular/core';
 import { AudienceFilters, AudienceOptions } from '../audience-api';
 import { AbstractControl, FormControl, FormControlOptions, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
-import { filter, map, startWith } from 'rxjs';
+import { asapScheduler, filter, map, observeOn, startWith } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 
@@ -51,6 +51,7 @@ export class FilterForm implements OnInit{
       startWith(null),
       filter(() => this.form.valid),
       map(() => formFiltersToAudienceFilters(this.form.getRawValue())),
+      observeOn(asapScheduler),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(filters => this.filtersChange.emit(filters))
   }

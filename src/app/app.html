@@ -3,23 +3,26 @@
 <h2>Opções</h2>
 
 @if (options(); as o) {
-  <h3>Regiões</h3>
-  <ul data-testid="regions">
-    @for (region of o.regions; track region) {
-      <li>{{ region }}</li>
-    } @empty {
-      <li>Nenhuma região.</li>
-    }
-  </ul>
-  <h3>Interesses</h3>
-  <ul data-testid="interests">
-    @for (interest of o.interests; track interest) {
-      <li>{{ interest }}</li>
-    } @empty {
-      <li>Nenhum interesse.</li>
-    }
-  </ul>
   <app-filter-form [options]="o" (filtersChange)="onFiltersChange($event)" />
+  
+  @let s = state();
+  @if (s.status === 'loading') {
+    <p>Carregando...</p>
+  } @else if (s.status === 'success') {
+    @if (s.result.count == 0) {
+      <p>Nenhuma pessoa corresponde a esses filtros. Tente ampliar a faixa etária, escolher outra região ou marcar mais interesses.</p>
+    } @else {
+      <p><strong>{{ s.result.count | number }}</strong> pessoas</p>
+      <ul data-testid="by-region">
+        @for (entry of s.result.byRegion | keyvalue; track entry.key) {
+          <li>{{ entry.key }}: {{ entry.value | number }}</li>
+        }
+      </ul>
+    }
+  } @else {
+    <p>Não foi possível calcular a audiência.</p>
+    <button>Tentar novamente</button>
+  }
 } @else {
   <p>Carregando...</p>
 }

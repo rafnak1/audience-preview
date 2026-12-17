@@ -47,5 +47,6 @@
         @for (interest of options().interests; track interest) {
             <label><input type="checkbox" [formControlName]="interest"> {{interest}}</label>
         }
+        <p>Pessoas com pelo menos um dos interesses marcados</p>
     </fieldset>
 </form>

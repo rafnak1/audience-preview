@@ -3,6 +3,7 @@ import { AudienceApi, AudienceFilters, AudiencePreview } from './audience/audien
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FilterForm } from './audience/filter-form/filter-form';
 import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { DecimalPipe, KeyValuePipe } from '@angular/common';
 
 type PreviewState =
   | { status: 'loading' }
@@ -23,7 +24,7 @@ const filtersAreEqual = (previous: AudienceFilters, current: AudienceFilters): b
 }
 
 @Component({
-  imports: [FilterForm],
+  imports: [FilterForm, DecimalPipe, KeyValuePipe],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -49,6 +50,6 @@ export class App {
           catchError(() => of<PreviewState>({ status: 'error' })),
         ),
       ),
-    ),
+    ), {initialValue: { status: 'loading' } as PreviewState}
   );
 }
