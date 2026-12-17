@@ -21,7 +21,7 @@
     }
   } @else {
     <p>Não foi possível calcular a audiência.</p>
-    <button>Tentar novamente</button>
+    <button (click)="onRetry()">Tentar novamente</button>
   }
 } @else {
   <p>Carregando...</p>

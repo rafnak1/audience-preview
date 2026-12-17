@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AudienceApi, AudienceFilters, AudiencePreview } from './audience/audience-api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FilterForm } from './audience/filter-form/filter-form';
-import { catchError, debounceTime, distinctUntilChanged, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, merge, of, share, startWith, Subject, switchMap, withLatestFrom } from 'rxjs';
 import { DecimalPipe, KeyValuePipe } from '@angular/common';
 
 type PreviewState =
@@ -34,15 +34,28 @@ export class App {
   protected readonly options = toSignal(this.audienceApi.options());
 
   private readonly filters$ = new Subject<AudienceFilters>()
-
+  private readonly dedupedFilters$ = this.filters$.pipe(
+    debounceTime(300),
+    distinctUntilChanged(filtersAreEqual),
+    share(),
+  )
+  private readonly retry$ = new Subject<void>()
+  private readonly retryFilters$ = this.retry$.pipe(
+    withLatestFrom(this.dedupedFilters$),
+    map(([, filters]) => filters)
+  )
+  private readonly requests$ = merge(this.dedupedFilters$, this.retryFilters$)
+  
   protected onFiltersChange(filters: AudienceFilters): void {
     this.filters$.next(filters)
   }
 
+  protected onRetry(): void {
+    this.retry$.next()
+  }
+
   protected readonly state = toSignal(
-    this.filters$.pipe(
-      debounceTime(300),
-      distinctUntilChanged(filtersAreEqual),
+    this.requests$.pipe(
       switchMap(filters =>
         this.audienceApi.preview(filters).pipe(
           map((preview): PreviewState => ({status: 'success', result: preview})),
