@@ -1,0 +1,51 @@
+<form [formGroup]="form">
+    <label>
+        Região
+        <select formControlName="region">
+            <option [ngValue]="null">Todas</option>
+            @for (region of options().regions; track region) {
+                <option [ngValue]="region">{{region}}</option>
+            }
+        </select>
+    </label>
+
+    <label>Idade mínima <input type="number" formControlName="minAge"></label>
+    <label>Idade máxima <input type="number" formControlName="maxAge"></label>
+
+    @if (form.hasError('minGreaterThanMax')) {
+        <p>A idade mínima não pode ser maior que a máxima.</p>
+    }
+
+    @if (form.controls.minAge.hasError('required')) {
+        <p>A idade mínima é obrigatória.</p>
+    }
+    @if (form.controls.minAge.hasError('min')) {
+        <p>A idade mínima não pode ser menor que 18 anos.</p>
+    }
+    @if (form.controls.minAge.hasError('max')) {
+        <p>A idade mínima não pode ser maior que 100 anos.</p>
+    }
+    @if (form.controls.minAge.hasError('notInteger')) {
+        <p>A idade mínima precisa ser um inteiro.</p>
+    }
+
+    @if (form.controls.maxAge.hasError('required')) {
+        <p>A idade máxima é obrigatória.</p>
+    }
+    @if (form.controls.maxAge.hasError('min')) {
+        <p>A idade máxima não pode ser menor que 18 anos.</p>
+    }
+    @if (form.controls.maxAge.hasError('max')) {
+        <p>A idade máxima não pode ser maior que 100 anos.</p>
+    }
+    @if (form.controls.maxAge.hasError('notInteger')) {
+        <p>A idade máxima precisa ser um inteiro.</p>
+    }
+
+    <fieldset formGroupName="interests">
+        <legend>Interesses</legend>
+        @for (interest of options().interests; track interest) {
+            <label><input type="checkbox" [formControlName]="interest"> {{interest}}</label>
+        }
+    </fieldset>
+</form>
