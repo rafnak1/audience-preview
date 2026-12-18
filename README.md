@@ -4,7 +4,7 @@ This is a small frontend app for practicing Angular. It fetches the number of re
 
 There is no actual backend service. Network delay, jitter, server errors, data and functionality are reproduced by a mock contained in the web application itself.
 
-[IMAGE]
+![Screenshot: filters and the resulting audience count by region](docs/screenshot.png)
 
 ## Relevant design points
 
